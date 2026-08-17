@@ -1,0 +1,1007 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Línea Alba · Programa de diástasis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#101C24;
+  --petrol:#1B4552;
+  --petrol-soft:#3C6B78;
+  --putty:#E4E4DC;
+  --chalk:#FAFAF7;
+  --line:#C9C9BF;
+  --ochre:#B8862B;
+  --ochre-soft:#E8D9B4;
+  --clay:#9E3B27;
+  --clay-soft:#F0DCD6;
+  --moss:#4F6F4A;
+  --r:3px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--putty);
+  color:var(--ink);
+  font-family:'Public Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.55;
+  padding:0 0 60px;
+}
+.wrap{max-width:940px;margin:0 auto;padding:0 18px}
+
+/* ── type ───────────────────────────── */
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:.005em}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--petrol-soft);
+}
+
+/* ── masthead ───────────────────────── */
+header.mast{
+  background:var(--ink); color:var(--chalk);
+  padding:34px 0 30px; margin-bottom:0;
+}
+.mast .eyebrow{color:#7E97A0}
+.mast h1{
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:clamp(38px,8vw,62px); line-height:.98; letter-spacing:-.015em;
+  margin:10px 0 4px;
+}
+.mast h1 em{font-style:italic;color:var(--ochre)}
+.mast p.sub{color:#9FB4BB;max-width:46ch;font-size:14.5px;margin-top:10px}
+
+/* ── the rule (doming) ──────────────── */
+.rule{
+  position:sticky; top:0; z-index:40;
+  background:var(--clay); color:#FFF3EF;
+  font-size:12.5px; padding:9px 0; letter-spacing:.01em;
+  border-bottom:1px solid rgba(0,0,0,.2);
+}
+.rule .wrap{display:flex;gap:10px;align-items:baseline}
+.rule b{font-weight:700}
+.rule span.tag{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;opacity:.75;white-space:nowrap;padding-top:1px
+}
+
+/* ── panels ─────────────────────────── */
+.panel{
+  background:var(--chalk); border:1px solid var(--line);
+  border-radius:var(--r); padding:22px; margin:22px 0;
+}
+.panel h2{
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:27px;line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em;
+}
+
+/* ── progress spine (signature) ─────── */
+.spine-grid{display:grid;grid-template-columns:132px 1fr;gap:26px;align-items:center}
+@media(max-width:560px){.spine-grid{grid-template-columns:104px 1fr;gap:18px}}
+.spine-fig{width:100%;height:auto;display:block}
+.spine-stat{font-family:'Instrument Serif',serif;font-size:52px;line-height:1;color:var(--petrol)}
+.spine-stat small{font-size:19px;color:var(--petrol-soft)}
+.spine-note{font-size:13.5px;color:#4A5C63;margin-top:8px;max-width:40ch}
+.reset{
+  margin-top:14px;background:none;border:1px solid var(--line);color:#6C7B80;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;padding:6px 11px;border-radius:var(--r);cursor:pointer;
+}
+.reset:hover{border-color:var(--clay);color:var(--clay)}
+
+/* ── phase rail ─────────────────────── */
+.rail{display:flex;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:26px 0 8px;background:var(--chalk)}
+.rail button{
+  flex:1;background:none;border:0;border-right:1px solid var(--line);
+  padding:13px 8px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);
+  transition:background .18s;
+}
+.rail button:last-child{border-right:0}
+.rail button:hover{background:#F1F0EA}
+.rail button[aria-selected=true]{background:var(--petrol);color:var(--chalk)}
+.rail button[aria-selected=true] .rl-w{color:var(--ochre-soft)}
+.rail .rl-n{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;opacity:.7}
+.rail .rl-t{display:block;font-size:14.5px;font-weight:600;margin-top:3px;line-height:1.2}
+.rail .rl-w{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--petrol-soft);margin-top:3px}
+
+.phase-meta{
+  display:flex;flex-wrap:wrap;gap:6px 22px;padding:14px 2px 4px;
+  font-size:13.5px;color:#4A5C63;
+}
+.phase-meta b{color:var(--ink);font-weight:600}
+.phase-aim{font-size:15px;color:#33454C;margin:10px 2px 4px;max-width:62ch}
+
+/* ── exercise list on the midline ───── */
+.list{position:relative;padding-left:46px;margin-top:22px}
+.list::before{
+  content:"";position:absolute;left:19px;top:6px;bottom:6px;width:1px;
+  background:var(--line);
+}
+.list::after{
+  content:"";position:absolute;left:25px;top:6px;bottom:6px;width:1px;
+  background:var(--line);
+}
+@media(max-width:560px){
+  .list{padding-left:30px}
+  .list::before{left:10px}.list::after{left:16px}
+}
+.card{position:relative;background:var(--chalk);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px}
+.card::before{
+  content:"";position:absolute;left:-27px;top:26px;width:15px;height:1px;background:var(--line);
+}
+@media(max-width:560px){.card::before{left:-20px;width:12px}}
+.card.done{border-color:var(--moss)}
+.card.done::before{background:var(--moss)}
+
+.card-head{display:grid;grid-template-columns:132px 1fr auto;gap:14px;align-items:center;padding:12px 14px}
+@media(max-width:620px){
+  .card-head{grid-template-columns:96px 1fr auto;gap:11px;padding:11px}
+}
+.figbox{background:#F1F0EA;border:1px solid #E0DFD6;border-radius:2px;padding:5px}
+.card.done .figbox{background:#EEF2EC;border-color:#D5E0D2}
+.card-title{min-width:0}
+.card-title .code{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--ochre)}
+.card-title h3{font-size:16px;font-weight:600;line-height:1.25;margin:2px 0 4px;letter-spacing:-.005em}
+.card-title .why{font-size:13px;color:#5A6B71;line-height:1.4}
+@media(max-width:620px){.card-title .why{display:none}}
+.card-title .dose{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--petrol);margin-top:5px}
+
+.tick{
+  width:34px;height:34px;flex:none;border:1px solid var(--line);background:#fff;
+  border-radius:50%;cursor:pointer;display:grid;place-items:center;transition:.16s;padding:0;
+}
+.tick:hover{border-color:var(--moss)}
+.tick svg{width:16px;height:16px;opacity:0;transition:.16s}
+.card.done .tick{background:var(--moss);border-color:var(--moss)}
+.card.done .tick svg{opacity:1}
+
+.more{
+  width:100%;background:none;border:0;border-top:1px solid #EAE9E1;
+  font:inherit;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--petrol-soft);padding:9px;cursor:pointer;text-align:center;
+}
+.more:hover{color:var(--petrol);background:#F3F2EC}
+
+.detail{display:none;padding:4px 16px 20px;border-top:1px solid #EAE9E1}
+.detail.open{display:block}
+.detail h4{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ochre);margin:18px 0 6px;
+}
+.detail p{font-size:14.5px;color:#2C3D44;margin-bottom:6px}
+.detail ol,.detail ul{margin:0 0 4px 17px;font-size:14.5px;color:#2C3D44}
+.detail li{margin-bottom:5px}
+.detail li::marker{color:var(--petrol-soft)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{
+  font-size:12.5px;padding:7px 11px;border-radius:2px;line-height:1.35;flex:1 1 210px;
+}
+.tag b{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:3px;font-weight:600}
+.tag.reg{background:#EDF1F2;color:#33454C}.tag.reg b{color:var(--petrol-soft)}
+.tag.pro{background:var(--ochre-soft);color:#5C4715}.tag.pro b{color:#8A6518}
+.warn{background:var(--clay-soft);border-left:2px solid var(--clay);padding:10px 12px;margin-top:14px;font-size:13.5px;color:#5E2419}
+
+/* ── figures ────────────────────────── */
+.fig{width:100%;height:auto;display:block}
+.fig .body{fill:none;stroke:var(--petrol);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.fig .head{fill:var(--petrol)}
+.fig .ground{stroke:var(--ink);stroke-width:2;opacity:.22;stroke-linecap:round}
+.fig .prop{fill:none;stroke:var(--ink);stroke-width:2.5;opacity:.4;stroke-linecap:round}
+.fig .cue{fill:none;stroke:var(--ochre);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fig .zone{fill:var(--ochre);opacity:.3}
+.card.done .fig .body{stroke:var(--moss)}
+.card.done .fig .head{fill:var(--moss)}
+
+.breath{
+  background:#EDF2F3;border-left:2px solid var(--petrol-soft);padding:10px 13px;
+  font-size:14px;color:#22434D;border-radius:0 2px 2px 0;
+}
+.card-title .br{
+  font-size:12px;color:var(--petrol-soft);margin-top:4px;line-height:1.35;
+}
+@media(max-width:620px){.card-title .br{display:none}}
+
+/* ── estado doming ──────────────────── */
+.acts{display:flex;flex-direction:column;gap:7px}
+.card.flag{border-color:var(--clay);background:#FDFAF9}
+.card.flag::before{background:var(--clay)}
+.card.flag .figbox{background:#F7EDEA;border-color:#E5D0C9}
+.card.flag .fig .body{stroke:var(--clay)}
+.card.flag .fig .head{fill:var(--clay)}
+.flagbtn{
+  width:34px;height:34px;flex:none;border:1px solid var(--line);background:#fff;
+  border-radius:50%;cursor:pointer;display:grid;place-items:center;transition:.16s;padding:0;
+}
+.flagbtn svg{width:17px;height:17px;stroke:#A9B2B5;fill:none;stroke-width:2.2;transition:.16s}
+.flagbtn:hover{border-color:var(--clay)}
+.flagbtn:hover svg{stroke:var(--clay)}
+.card.flag .flagbtn{background:var(--clay);border-color:var(--clay)}
+.card.flag .flagbtn svg{stroke:#FFF3EF}
+.domeblock{
+  background:var(--clay-soft);border:1px solid #E0BFB6;border-radius:2px;
+  padding:14px 15px;margin:16px 0 4px;
+}
+.domeblock b.dh{
+  display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--clay);margin-bottom:7px;
+}
+.domeblock ol{margin:0 0 0 17px;font-size:14px;color:#5E2419}
+.domeblock li{margin-bottom:5px}
+.ladder{counter-reset:step;list-style:none;margin:14px 0 0;padding:0}
+.ladder li{
+  position:relative;padding:11px 0 11px 46px;border-top:1px solid #E7E6DE;font-size:14.5px;color:#2C3D44;
+}
+.ladder li::before{
+  counter-increment:step;content:counter(step);
+  position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;
+  background:var(--petrol);color:var(--chalk);display:grid;place-items:center;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+}
+.ladder li b{display:block;font-weight:600;margin-bottom:2px}
+.triage td:first-child{font-weight:600;width:34%}
+.flaglist{
+  display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;
+}
+.chip{
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:var(--clay);color:#FFF3EF;
+  padding:5px 10px;border-radius:2px;
+}
+.chip.none{background:#EDF1F2;color:#4A5C63}
+
+/* ── schedule ───────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #E7E6DE;vertical-align:top}
+th{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--petrol-soft);font-weight:500}
+td.day{font-weight:600;white-space:nowrap;width:1%}
+
+/* ── measurements ───────────────────── */
+.meas-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin:12px 0}
+.field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--petrol-soft);margin-bottom:4px}
+.field input,.field select{
+  width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:2px;background:#fff;
+  font:inherit;font-size:14px;color:var(--ink);
+}
+.field input:focus,.field select:focus{outline:2px solid var(--ochre);outline-offset:-1px;border-color:var(--ochre)}
+.btn{
+  background:var(--petrol);color:var(--chalk);border:0;border-radius:2px;padding:10px 18px;
+  font:inherit;font-weight:600;font-size:14px;cursor:pointer;
+}
+.btn:hover{background:#153845}
+.empty{font-size:13.5px;color:#6C7B80;font-style:italic;padding:10px 0}
+
+/* ── footer ─────────────────────────── */
+footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;font-size:12.5px;color:#6C7B80}
+footer a{color:var(--petrol)}
+:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="eyebrow">Programa de 12 semanas · grado leve–moderado</div>
+    <h1>Línea <em>alba</em></h1>
+    <p class="sub">Cada ejercicio con su posición, su propósito y su dosis. Marca lo que completas; el progreso se guarda solo.</p>
+  </div>
+</header>
+
+<div class="rule">
+  <div class="wrap">
+    <span class="tag">Regla única</span>
+    <div>Hay doming: márcalo con el botón <b>▲</b> en cada ejercicio que lo provoque y aplica su regresión. El doming no es un fallo, es tu techo de hoy — y <b>manda sobre el calendario</b>.</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="panel">
+    <div class="spine-grid">
+      <svg class="spine-fig" viewBox="0 0 120 190" aria-hidden="true">
+        <rect x="0" y="0" width="120" height="190" fill="none"/>
+        <path id="rectL" fill="#1B4552" opacity=".82"/>
+        <path id="rectR" fill="#1B4552" opacity=".82"/>
+        <path id="alba" fill="#B8862B" opacity=".35"/>
+        <line x1="60" y1="6" x2="60" y2="184" stroke="#101C24" stroke-width=".7" opacity=".28" stroke-dasharray="3 4"/>
+      </svg>
+      <div>
+        <div class="eyebrow">Progreso del programa</div>
+        <div class="spine-stat"><span id="pct">0</span><small>%</small></div>
+        <div class="spine-note" id="progNote">Sin sesiones registradas todavía. Empieza por la Fase 1.</div>
+        <button class="reset" id="resetBtn">Borrar todo el progreso</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="border-left:2px solid var(--clay)">
+    <div class="eyebrow" style="color:var(--clay)">Tu situación actual</div>
+    <h2>Protocolo de doming</h2>
+    <p style="font-size:14.5px;color:#33454C;max-width:64ch">
+      El doming aparece cuando la presión que generas supera la tensión que tu línea alba puede sostener en ese momento.
+      Casi todo el mundo con diástasis lo tiene al empezar en algún ejercicio: <b>no es un retroceso ni un daño</b>, es la medida exacta de tu capacidad hoy.
+      Lo que sí hace daño es seguir repitiendo con doming durante semanas.
+    </p>
+
+    <h4 style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ochre);margin:22px 0 4px">Primero: distingue qué estás viendo</h4>
+    <table class="triage"><tbody>
+      <tr><td>Doming</td><td>Franja blanda y alargada que se abomba a lo largo de toda la línea media durante el esfuerzo, y desaparece al relajar. Es lo que gestiona este protocolo.</td></tr>
+      <tr><td>Coning</td><td>Pico o cresta triangular más marcada y estrecha. Mismo manejo, pero indica menos tensión disponible: regresa dos escalones, no uno.</td></tr>
+      <tr><td>Bulto localizado</td><td>Redondeado, a menudo en el ombligo, que puede persistir al relajarte, doler o no reducirse al tumbarte. <b>Eso no es doming</b>: puede ser una hernia y necesita valoración médica antes de seguir.</td></tr>
+    </tbody></table>
+
+    <h4 style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ochre);margin:22px 0 4px">Dónde aparece y qué significa</h4>
+    <table class="triage"><tbody>
+      <tr><td>Solo en curl-ups (2.7, 3.2)</td><td>Lo más habitual y lo menos preocupante. Aplaza esos dos ejercicios y sigue con el resto del programa con normalidad. Reintroduce cada 2 semanas.</td></tr>
+      <tr><td>Con las piernas (1.2, 1.3, 2.1)</td><td>La palanca es demasiado larga para tu control actual. No quites el ejercicio: acorta el recorrido hasta el punto justo antes del doming y trabaja ahí.</td></tr>
+      <tr><td>En planchas (2.3, 3.1)</td><td>Estás un escalón por encima. Eleva el punto de apoyo hasta que desaparezca: encimera, mesa, sofá, rodillas.</td></tr>
+      <tr><td>Al levantarte de la cama, toser o ir al baño</td><td><b>Prioridad máxima.</b> Esto ocurre veinte veces al día y pesa más que la sesión de ejercicio. Rueda de lado para levantarte, activa antes de toser, y no pujes en el baño.</td></tr>
+      <tr><td>Ya en 1.1, con la activación al 30 %</td><td>La carga no es el problema, la estrategia sí. Casi siempre es sobreactivación: baja al 20 %, alarga la espiración, no metas el ombligo de golpe y no aplastes la lumbar contra el suelo. Si persiste, pide valoración presencial.</td></tr>
+    </tbody></table>
+
+    <h4 style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ochre);margin:22px 0 0">Escalera de regresión</h4>
+    <p style="font-size:14px;color:#4A5C63;margin:4px 0 0">Aplícala en orden a cualquier ejercicio marcado. Baja un escalón cada vez y vuelve a mirar la línea media: para en el primero donde el doming desaparezca. Ese es tu punto de trabajo, no un castigo.</p>
+    <ol class="ladder">
+      <li><b>Pre-activa antes de cada repetición</b>Espira, activa transverso y suelo pélvico al 30 %, y solo entonces empieza el movimiento. Solo esto resuelve una buena parte de los casos.</li>
+      <li><b>Acorta el recorrido</b>Detente justo antes del punto donde aparece el abombamiento. Ese rango parcial sí entrena; el rango completo con doming no.</li>
+      <li><b>Baja la velocidad</b>Tres segundos por fase. La prisa es presión.</li>
+      <li><b>Acorta la palanca</b>Dobla la rodilla, acerca los brazos al cuerpo, sujeta la carga más pegada al tronco.</li>
+      <li><b>Eleva el apoyo</b>En cualquier plancha o posición en prono: cuanto más alta la superficie, menos carga sobre la línea media.</li>
+      <li><b>Cambia de plano</b>Sustituye trabajo en supino o prono por trabajo lateral (2.3) o en cuadrupedia (1.5, 2.2), donde la presión anteroposterior es menor.</li>
+      <li><b>Retíralo dos semanas</b>Si nada de lo anterior lo elimina, quita ese ejercicio, dobla el volumen de 1.1 y 1.5, y reintrodúcelo al cabo de dos semanas.</li>
+    </ol>
+
+    <div class="warn" style="margin-top:18px">
+      Dos factores que cambian el doming sin que cambie tu fuerza: la <b>hinchazón abdominal</b> (al final del día o con digestiones pesadas verás más doming que por la mañana) y el <b>estreñimiento</b>. Si vas a testar un ejercicio, hazlo siempre en condiciones parecidas y preferiblemente por la mañana.
+    </div>
+
+    <div class="eyebrow" style="margin-top:22px">Ejercicios que has marcado con doming</div>
+    <div class="flaglist" id="flaglist"></div>
+  </section>
+
+  <section class="panel">
+    <div class="eyebrow">Todo el programa es en casa</div>
+    <h2>Lo único que necesitas</h2>
+    <table class="triage"><tbody>
+      <tr><td>Suelo firme</td><td>Una esterilla, una manta doblada o una alfombra. La cama no sirve: hunde la pelvis y pierdes la referencia de neutralidad.</td></tr>
+      <tr><td>Una silla</td><td>Para la sentadilla a silla (1.6) y, más adelante, para apoyar el pie de atrás en la sentadilla búlgara.</td></tr>
+      <tr><td>Una pared libre</td><td>Es tu equipo de anti-rotación (2.4) y tu regresión para el press de hombro y las planchas.</td></tr>
+      <tr><td>Superficie elevada</td><td>La encimera de la cocina, una mesa o el brazo del sofá. Es como empiezan todas las planchas de la Fase 3.</td></tr>
+      <tr><td>Garrafas y botellas</td><td>Botellas de 1,5 L y garrafas de 5–8 L. Ajustas la carga con la cantidad de agua, lo que te da una progresión mucho más fina que unas mancuernas.</td></tr>
+      <tr><td>Una mochila</td><td>Cargada con libros, es tu barra. Sirve para bisagra de cadera, sentadilla, peso muerto y transporte.</td></tr>
+      <tr><td>Escaleras, si tienes</td><td>El primer escalón cubre las subidas a una pierna de la Fase 3, y el tramo completo sustituye al cardio de bajo impacto.</td></tr>
+    </tbody></table>
+    <div class="warn" style="margin-top:16px">
+      No hace falta banda elástica, mancuernas ni máquinas. Cuando en la Fase 3 la mochila deje de pesar lo suficiente, la progresión no es buscar más peso: es pasar a una pierna. En casa siempre se acaba antes la carga que tu fuerza.
+    </div>
+  </section>
+
+  <div class="rail" id="rail" role="tablist"></div>
+  <div class="phase-aim" id="phaseAim"></div>
+  <div class="phase-meta" id="phaseMeta"></div>
+
+  <div class="list" id="list"></div>
+
+  <section class="panel">
+    <div class="eyebrow">Calendario</div>
+    <h2 id="schedTitle"></h2>
+    <table><tbody id="sched"></tbody></table>
+  </section>
+
+  <section class="panel">
+    <div class="eyebrow">Criterios de paso</div>
+    <h2 id="gateTitle"></h2>
+    <p style="font-size:14.5px;color:#4A5C63;margin-bottom:10px">Cúmplelos <b>todos</b> antes de avanzar. Si falla alguno, repite la última semana de la fase.</p>
+    <ul id="gates" style="margin-left:18px;font-size:14.5px;color:#2C3D44"></ul>
+  </section>
+
+  <section class="panel">
+    <div class="eyebrow">Autoevaluación</div>
+    <h2>Registro de mediciones</h2>
+    <p style="font-size:14px;color:#4A5C63;max-width:60ch">
+      Túmbate boca arriba con las rodillas dobladas, dedos horizontales sobre la línea media, y levanta <b>solo la cabeza</b>.
+      Mide el ancho en dedos y valora la <b>tensión</b>: si tus dedos se hunden sin resistencia es laxa; si rebotan pronto, tensa.
+      Repite en las semanas 0, 2, 6 y 12, siempre en las mismas condiciones.
+    </p>
+    <div class="meas-form">
+      <div class="field"><label for="mA">Sobre ombligo</label><input id="mA" type="number" step="0.5" min="0" max="10" placeholder="dedos"></div>
+      <div class="field"><label for="mB">En ombligo</label><input id="mB" type="number" step="0.5" min="0" max="10" placeholder="dedos"></div>
+      <div class="field"><label for="mC">Bajo ombligo</label><input id="mC" type="number" step="0.5" min="0" max="10" placeholder="dedos"></div>
+      <div class="field"><label for="mT">Tensión</label>
+        <select id="mT"><option value="laxa">Laxa</option><option value="intermedia" selected>Intermedia</option><option value="tensa">Tensa</option></select>
+      </div>
+      <div class="field" style="display:flex;align-items:flex-end"><button class="btn" id="saveMeas" style="width:100%">Guardar</button></div>
+    </div>
+    <table><tbody id="measRows"></tbody></table>
+    <p class="empty" id="measEmpty">Todavía no has guardado ninguna medición.</p>
+  </section>
+
+  <section class="panel" style="border-left:2px solid var(--clay)">
+    <div class="eyebrow" style="color:var(--clay)">Detén el ejercicio y consulta</div>
+    <h2>Señales de alarma</h2>
+    <ul style="margin-left:18px;font-size:14.5px;color:#2C3D44">
+      <li>Un bulto en la línea media que no se reduce al tumbarte, o que duele al tocarlo.</li>
+      <li>Dolor abdominal localizado y punzante, sobre todo con náuseas o vómitos: acude a urgencias.</li>
+      <li>Pérdidas de orina o heces nuevas, o empeoramiento de las que ya tenías.</li>
+      <li>Sensación de bulto, peso o presión vaginal.</li>
+      <li>Doming en actividades que antes tolerabas bien: indica sobrecarga acumulada.</li>
+      <li>Dolor lumbar que empeora progresivamente con el programa.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Material educativo. No sustituye la valoración de un profesional sanitario.
+    En diástasis leve o moderada el trabajo conservador es el tratamiento de elección, pero una consulta con fisioterapia de suelo pélvico
+    descarta hernia y corrige errores de ejecución que por escrito no se detectan.
+  </footer>
+</div>
+
+<script>
+/* ═══ figuras ═══ */
+const G = '<line class="ground" x1="12" y1="130" x2="248" y2="130"/>';
+const S = (inner)=>`<svg class="fig" viewBox="0 0 260 145" aria-hidden="true">${G}${inner}</svg>`;
+/* supino base: cabeza izq, rodillas flexionadas */
+const SUP = `<circle class="head" cx="52" cy="112" r="12"/>
+<path class="body" d="M66 115 H142"/>
+<path class="body" d="M142 115 L176 80 L204 126 H216"/>`;
+
+const FIG = {
+ tra: S(`${SUP}<ellipse class="zone" cx="132" cy="110" rx="19" ry="10"/>
+  <path class="cue" d="M112 104 l12 4"/><path class="cue" d="M124 108 l-8 -3 l1 8"/>
+  <path class="cue" d="M154 104 l-12 4"/><path class="cue" d="M142 108 l8 -3 l-1 8"/>
+  <path class="cue" d="M136 126 v-9"/><path class="cue" d="M131 120 l5 -5 l5 5"/>`),
+
+ heel: S(`<circle class="head" cx="52" cy="112" r="12"/>
+  <path class="body" d="M66 115 H142"/>
+  <path class="body" d="M142 115 L176 80 L204 126 H216"/>
+  <path class="body" d="M142 118 L206 124 H220"/>
+  <path class="cue" d="M162 137 h48"/><path class="cue" d="M204 132 l7 5 l-7 5"/>`),
+
+ toe: S(`<circle class="head" cx="52" cy="112" r="12"/>
+  <path class="body" d="M66 115 H140"/>
+  <path class="body" d="M140 115 L150 68 L196 68"/>
+  <path class="body" d="M140 116 L160 84 L182 126"/>
+  <path class="cue" d="M196 92 v22"/><path class="cue" d="M191 108 l5 7 l5 -7"/>`),
+
+ bridge: S(`<circle class="head" cx="52" cy="116" r="12"/>
+  <path class="body" d="M66 118 L128 82 L170 86 L180 128"/>
+  <path class="cue" d="M126 62 v-16"/><path class="cue" d="M121 50 l5 -6 l5 6"/>
+  <ellipse class="zone" cx="128" cy="76" rx="16" ry="8"/>`),
+
+ quad: S(`<circle class="head" cx="200" cy="58" r="12"/>
+  <path class="body" d="M186 62 L106 68"/>
+  <path class="body" d="M186 64 L190 126"/>
+  <path class="body" d="M106 68 L100 98 L116 126"/>
+  <path class="cue" d="M118 40 h58" stroke-dasharray="5 5"/><path class="cue" d="M126 34 l-8 6 l8 6"/><path class="cue" d="M168 34 l8 6 l-8 6"/>
+  <ellipse class="zone" cx="146" cy="88" rx="20" ry="8"/>`),
+
+ chair: S(`<path class="prop" d="M158 96 h44 M200 96 v32 M160 96 v32 M202 96 v-30"/>
+  <circle class="head" cx="112" cy="42" r="12"/>
+  <path class="body" d="M112 56 L124 92"/>
+  <path class="body" d="M124 92 L156 100 L152 128"/>
+  <path class="body" d="M114 62 L88 82"/>
+  <path class="cue" d="M76 62 v26"/><path class="cue" d="M71 82 l5 7 l5 -7"/>`),
+
+ deadbug: S(`<circle class="head" cx="52" cy="112" r="12"/>
+  <path class="body" d="M66 115 H140"/>
+  <path class="body" d="M140 115 L150 68 L196 68"/>
+  <path class="body" d="M140 116 L182 108 L214 124"/>
+  <path class="body" d="M72 110 L38 92"/>
+  <path class="body" d="M76 112 L96 74"/>
+  <path class="cue" d="M204 96 h-24"/><path class="cue" d="M188 91 l-7 5 l7 5"/>
+  <path class="cue" d="M46 78 h22"/><path class="cue" d="M62 73 l7 5 l-7 5"/>`),
+
+ birddog: S(`<circle class="head" cx="200" cy="58" r="12"/>
+  <path class="body" d="M186 62 L106 68"/>
+  <path class="body" d="M186 64 L190 126"/>
+  <path class="body" d="M106 68 L100 98 L116 126"/>
+  <path class="body" d="M188 60 L226 42"/>
+  <path class="body" d="M106 70 L66 60"/>
+  <path class="cue" d="M126 44 h44" stroke-dasharray="5 5"/>`),
+
+ sideknee: S(`<circle class="head" cx="46" cy="76" r="12"/>
+  <path class="body" d="M56 84 L74 100"/>
+  <path class="body" d="M60 92 L134 84"/>
+  <path class="body" d="M134 84 L172 96 L172 126"/>
+  <path class="body" d="M74 100 L74 126 H96"/>
+  <path class="cue" d="M104 66 v-14"/><path class="cue" d="M99 56 l5 -6 l5 6"/>
+  <ellipse class="zone" cx="104" cy="80" rx="24" ry="8"/>`),
+
+ pallof: S(`<path class="prop" d="M234 18 v114"/>
+  <circle class="head" cx="96" cy="42" r="12"/>
+  <path class="body" d="M96 56 L100 96"/>
+  <path class="body" d="M100 96 L92 128"/>
+  <path class="body" d="M100 96 L114 128"/>
+  <path class="body" d="M98 68 L228 74"/>
+  <path class="cue" d="M196 94 h28"/><path class="cue" d="M218 89 l7 5 l-7 5"/>`),
+
+ hinge: S(`<circle class="head" cx="72" cy="60" r="12"/>
+  <path class="body" d="M84 64 L142 82"/>
+  <path class="body" d="M142 82 L146 128"/>
+  <path class="body" d="M96 68 L92 108"/>
+  <rect x="82" y="106" width="20" height="7" rx="3" fill="var(--petrol)" opacity=".8"/>
+  <path class="cue" d="M172 78 l0 -22" stroke-dasharray="5 5"/>
+  <path class="cue" d="M167 62 l5 -7 l5 7"/>`),
+
+ press: S(`<circle class="head" cx="112" cy="52" r="12"/>
+  <path class="body" d="M112 66 L116 100"/>
+  <path class="body" d="M116 100 L116 128 H144"/>
+  <path class="body" d="M113 72 L96 40"/>
+  <rect x="84" y="30" width="22" height="7" rx="3" fill="var(--petrol)" opacity=".8"/>
+  <path class="cue" d="M148 46 v-16"/><path class="cue" d="M143 34 l5 -6 l5 6"/>
+  <path class="cue" d="M138 84 h22" stroke-dasharray="4 4"/>`),
+
+ headlift: S(`<circle class="head" cx="60" cy="96" r="12"/>
+  <path class="body" d="M74 104 H142"/>
+  <path class="body" d="M142 104 L176 78 L204 126 H216"/>
+  <path class="cue" d="M52 84 a20 20 0 0 1 18 -14"/>
+  <path class="cue" d="M64 66 l7 4 l-4 7"/>`),
+
+ plank: S(`<circle class="head" cx="46" cy="72" r="12"/>
+  <path class="body" d="M60 76 L188 100"/>
+  <path class="body" d="M62 78 L60 104 H84"/>
+  <path class="body" d="M188 100 L206 128"/>
+  <path class="cue" d="M76 60 H182" stroke-dasharray="5 5"/>`),
+
+ curlup: S(`<circle class="head" cx="66" cy="86" r="12"/>
+  <path class="body" d="M78 96 L104 108 H142"/>
+  <path class="body" d="M142 108 L176 80 L204 126 H216"/>
+  <path class="cue" d="M50 74 a26 26 0 0 1 24 -18"/>
+  <path class="cue" d="M68 52 l7 4 l-4 7"/>
+  <ellipse class="zone" cx="118" cy="106" rx="18" ry="8"/>`),
+
+ sidefull: S(`<circle class="head" cx="42" cy="70" r="12"/>
+  <path class="body" d="M52 80 L70 98"/>
+  <path class="body" d="M56 86 L204 124"/>
+  <path class="body" d="M70 98 L70 126 H92"/>
+  <path class="cue" d="M110 62 v-14"/><path class="cue" d="M105 52 l5 -6 l5 6"/>
+  <ellipse class="zone" cx="112" cy="80" rx="26" ry="8"/>`),
+
+ carry: S(`<circle class="head" cx="118" cy="44" r="12"/>
+  <path class="body" d="M118 58 L120 96"/>
+  <path class="body" d="M120 96 L104 128"/>
+  <path class="body" d="M120 96 L142 126"/>
+  <path class="body" d="M120 66 L138 98"/>
+  <rect x="128" y="98" width="20" height="8" rx="3" fill="var(--petrol)" opacity=".85"/>
+  <path class="cue" d="M96 44 h-22" stroke-dasharray="4 4"/>
+  <path class="cue" d="M164 60 v18"/><path class="cue" d="M159 72 l5 7 l5 -7"/>`),
+
+ squat: S(`<circle class="head" cx="104" cy="46" r="12"/>
+  <path class="body" d="M104 60 L112 92"/>
+  <path class="body" d="M112 92 L142 100 L138 128"/>
+  <path class="body" d="M108 68 L124 76"/>
+  <rect x="118" y="70" width="18" height="8" rx="3" fill="var(--petrol)" opacity=".85"/>
+  <path class="cue" d="M76 100 v-30"/><path class="cue" d="M71 76 l5 -7 l5 7"/>`),
+
+ chop: S(`<circle class="head" cx="98" cy="46" r="12"/>
+  <path class="body" d="M98 60 L104 98"/>
+  <path class="body" d="M104 98 L92 128"/>
+  <path class="body" d="M104 98 L122 128"/>
+  <path class="body" d="M100 68 L148 42"/>
+  <rect x="146" y="30" width="20" height="18" rx="3" fill="var(--petrol)" opacity=".85"/>
+  <path class="cue" d="M154 62 L122 110" stroke-dasharray="6 5"/>
+  <path class="cue" d="M124 98 l-4 14 l14 -3"/>`),
+
+ hop: S(`<circle class="head" cx="128" cy="34" r="12"/>
+  <path class="body" d="M128 48 L130 86"/>
+  <path class="body" d="M130 86 L114 116"/>
+  <path class="body" d="M130 86 L148 116"/>
+  <path class="body" d="M128 58 L106 76"/>
+  <path class="body" d="M128 58 L150 76"/>
+  <path class="cue" d="M92 108 a40 40 0 0 1 12 -34"/>
+  <path class="cue" d="M170 108 a40 40 0 0 0 -12 -34"/>`)
+};
+
+/* ═══ contenido ═══ */
+const PHASES = [
+{
+ n:1, title:'Reconexión', weeks:'Semanas 1–2', freq:'6 días · 15–20 min',
+ aim:'Aprender a generar tensión en la línea alba sin doming, dentro de movimientos reales. No hay ejercicios de respiración sueltos: el patrón respiratorio va incorporado a cada ejercicio y es tan importante como el movimiento en sí. En grado leve-moderado esta fase es corta a propósito.',
+ sched:[['Lun · Mié · Vie','Bloque completo, del 1.1 al 1.6'],['Mar · Jue · Sáb','Bloque corto: 1.1, 1.4 y 1.5 + 20–30 min de caminata'],['Dom','Descanso. Aplica el patrón respiratorio en gestos cotidianos: levantarte, coger peso, subir escaleras']],
+ gates:['Espiras en la fase de esfuerzo de cada ejercicio sin tener que pensarlo.','Mantienes la activación al 30 % durante 10 segundos hablando con normalidad.','10 deslizamientos de talón por pierna sin doming ni movimiento pélvico.','10 toques de punta por pierna sin arquear la lumbar.','No aparece abombamiento en ningún ejercicio de la fase.'],
+ ex:[
+ {c:'1.1',n:'Báscula pélvica con activación',f:FIG.tra,dose:'10 rep × 5 s · 2–3 series',
+  why:'Enseña la co-contracción de transverso y suelo pélvico dentro de un movimiento real, y te da el control de la posición pélvica del que depende todo lo demás.',
+  setup:'Boca arriba, rodillas flexionadas, pies a la anchura de la cadera. Dedos justo por dentro de los huesos de la cadera, unos 2 cm hacia dentro y abajo.',
+  steps:['Inspira y deja la pelvis en su posición neutra, con el hueco lumbar natural. Las costillas se ensanchan hacia los lados contra el suelo, no hacia el techo.','Espira y bascula la pelvis hacia atrás llevando el pubis hacia el ombligo, hasta que la lumbar se acerque al suelo. La espiración y el movimiento arrancan a la vez.','A mitad del recorrido eleva suavemente el suelo pélvico y acerca los huesos de la cadera entre sí por dentro. Bajo tus dedos debe notarse una tensión profunda y suave, no un bulto duro que empuja hacia fuera.','Mantén 5 segundos respirando por encima de la contracción. Inspira y regresa a neutro relajando por completo.'],
+  good:['Puedes hablar mientras mantienes la posición.','Glúteos y muslos siguen relajados.','La línea media se aplana o se mantiene, nunca se abomba.'],
+  bad:['Aplastar la lumbar contra el suelo por la fuerza en vez de bascular desde el abdomen.','Apretar glúteos.','Meter el ombligo de golpe y dejar de respirar.'],
+  reg:'Reduce el recorrido de la báscula a la mitad y quédate cerca de neutro.',
+  pro:'Mantén la activación mientras extiendes un brazo por encima de la cabeza.',
+  warn:'Trabaja al 30 % de tu máximo, no al 100 %. Apretar con toda tu fuerza recluta oblicuos y rectos y sube la presión, que es justo lo que dispara el doming.'},
+
+ {c:'1.2',n:'Deslizamiento de talón',f:FIG.heel,dose:'8–10 rep por pierna · 2–3 series',
+  why:'Tu primer reto anti-extensión: la pierna que se aleja intenta arrastrarte a anteversión pélvica y tú lo impides.',
+  setup:'Boca arriba, rodillas flexionadas, pelvis neutra (mantén el hueco lumbar natural). Una mano en el abdomen bajo para vigilar.',
+  steps:['Inspira y prepara.','Espira, activa al 30 % y desliza un talón por el suelo hasta donde puedas sin que la espalda baja se despegue y sin doming.','Inspira en la posición estirada manteniendo el control.','Espira y arrastra el talón de vuelta.'],
+  good:['El hueco lumbar no cambia.','La pelvis no bascula ni rota hacia el lado activo.','La línea media sigue plana.'],
+  bad:['Extender más allá de tu control.','Aguantar la respiración.','Inclinar la pelvis hacia el lado de la pierna que se mueve.'],
+  reg:'Recorrido corto: desliza solo 15 cm.',
+  pro:'Desliza el talón sin tocar el suelo, a un par de centímetros de altura.'},
+
+ {c:'1.3',n:'Toque de puntas',f:FIG.toe,dose:'8–10 toques por lado · 2 series',
+  why:'Añade el peso de las piernas en el aire manteniendo la palanca corta y segura.',
+  setup:'Boca arriba. Ambas piernas en posición de mesa: caderas y rodillas a 90°, espinillas paralelas al suelo. Pelvis neutra.',
+  steps:['Inspira 360°.','Espira, activa y baja una sola pierna hasta rozar el suelo con los dedos, manteniendo la rodilla a 90°.','Inspira y devuelve la pierna a posición de mesa. Alterna.'],
+  good:['La otra pierna no se mueve.','La zona lumbar no se arquea.','No hay pico en la línea media.'],
+  bad:['Bajar rápido.','Extender la rodilla: alarga la palanca y multiplica la exigencia.','Arquear la lumbar al final del recorrido.'],
+  reg:'Baja el pie solo a medio camino, sin tocar el suelo.',
+  pro:'Descenso de 4 segundos.'},
+
+ {c:'1.4',n:'Puente de glúteo',f:FIG.bridge,dose:'10–12 rep · 2–3 series',
+  why:'Con glúteos débiles la pelvis vive en anteversión, las costillas se abren y la línea alba queda en desventaja mecánica permanente.',
+  setup:'Boca arriba, rodillas flexionadas, pies a la anchura de la cadera y cerca de los glúteos. Brazos a los lados.',
+  steps:['Inspira y prepara.','Espira, activa suelo pélvico y transverso, y empuja con los talones hasta formar una línea recta entre rodillas, cadera y hombros.','Mantén 2–3 segundos apretando glúteos, sin arquear la lumbar ni abrir las costillas.','Inspira y desciende vértebra a vértebra.'],
+  good:['El trabajo se siente en los glúteos, no en la lumbar.','Las costillas inferiores permanecen cerradas.'],
+  bad:['Subir demasiado alto arqueando la lumbar.','Dejar que las rodillas se abran.','Sujetar la respiración arriba.'],
+  reg:'Sube solo hasta la mitad del recorrido.',
+  pro:'Puente con marcha (eleva un pie alternando) o con banda sobre las rodillas.'},
+
+ {c:'1.5',n:'Balanceo en cuadrupedia',f:FIG.quad,dose:'10 balanceos lentos · 2–3 series',
+  why:'Mantienes la columna neutra y la activación mientras el cuerpo se desplaza sobre los apoyos. Es el paso previo al bird dog y a las planchas, con carga muy baja.',
+  setup:'A cuatro patas. Manos bajo los hombros, rodillas bajo las caderas. Columna neutra: ni chepa ni lumbar hundida. Mirada al suelo, cuello alineado.',
+  steps:['Inspira en el punto de partida dejando que las costillas se ensanchen hacia los lados y hacia atrás.','Espira y desplaza el cuerpo entero unos centímetros hacia atrás, llevando la cadera hacia los talones. La columna no cambia de forma: se mueve el bloque completo.','Inspira y regresa al punto de partida sin pasarte hacia delante.','Vigila la línea media durante todo el recorrido: es el primer ejercicio donde la gravedad tira de tus vísceras hacia el suelo.'],
+  good:['La espalda mantiene exactamente la misma forma de principio a fin.','El peso no se desploma sobre las muñecas.','Notas trabajo profundo, no en los hombros.'],
+  bad:['Convertirlo en un gato-vaca moviendo la columna.','Sentarte del todo sobre los talones y perder la neutralidad.','Bloquear los codos.'],
+  reg:'Apoya los antebrazos en lugar de las manos, o reduce el recorrido a 5 cm.',
+  pro:'Al final del recorrido, eleva una mano unos centímetros del suelo y alterna.'},
+
+ {c:'1.6',n:'Sentadilla a silla',f:FIG.chair,dose:'10–12 rep · 2 series',
+  why:'Traslada todo lo anterior a un gesto que repites decenas de veces al día y que suele hacerse en apnea.',
+  setup:'De pie frente a una silla, pies a la anchura de la cadera, costillas apiladas sobre la pelvis.',
+  steps:['Inspira mientras bajas, llevando la cadera atrás, hasta rozar la silla.','Espira mientras subes, activando suelo pélvico y transverso al iniciar el ascenso.'],
+  good:['Los talones no se despegan.','El pecho no se dispara hacia arriba al final.'],
+  bad:['Aguantar la respiración al subir.','Abrir las costillas arriba.','Dejar que las rodillas colapsen hacia dentro.'],
+  reg:'Silla más alta o cojín encima.',
+  pro:'Silla más baja, o subida a una pierna asistida.'}
+]},
+{
+ n:2, title:'Carga progresiva', weeks:'Semanas 3–6', freq:'5–6 días · 25–35 min',
+ aim:'Aumentar la demanda mediante palancas más largas, posiciones antigravitatorias y resistencia ligera, manteniendo el control adquirido. Empieza cada sesión con 1 serie de 1.1, 1.4 y 1.5 como calentamiento fijo.',
+ sched:[['Lun','Calentamiento + 2.1 + 2.2 + 2.3'],['Mar','Caminata 30–40 min a buen ritmo, espirando en las cuestas'],['Mié','Calentamiento + 2.4 + 2.5 + 2.6'],['Jue','Caminata + movilidad torácica en casa'],['Vie','Calentamiento + 2.1 + 2.3 + 2.7 (desde la semana 4)'],['Sáb','Sesión ligera, o 30 min de caminata rápida'],['Dom','Descanso']],
+ gates:['Dead bug contralateral: 8 rep por lado sin perder contacto lumbar.','Plancha lateral con piernas extendidas: 20 segundos por lado.','Pallof press: 10 rep por lado sin rotación.','Elevación de cabeza sin doming.','Ninguna pérdida de orina ni sensación de peso vaginal durante los ejercicios.'],
+ ex:[
+ {c:'2.1',n:'Dead bug progresivo',f:FIG.deadbug,dose:'8 rep por lado · 2–3 series · tempo 3-3',
+  why:'El ejercicio anti-extensión por excelencia: enseña a tu núcleo a resistir el arqueo lumbar mientras las extremidades se mueven solas.',
+  setup:'Boca arriba, piernas en posición de mesa, brazos hacia el techo. Aquí sí buscas contacto suave de la lumbar con el suelo.',
+  steps:['Nivel A — semana 3, solo brazos: espira y baja un brazo por encima de la cabeza. Inspira y regresa.','Nivel B — semana 4, solo piernas: espira y extiende una pierna hacia delante sin tocar el suelo.','Nivel C — semanas 5–6, contralateral: extiende brazo derecho y pierna izquierda a la vez. Alterna.'],
+  good:['La lumbar no pierde contacto con el suelo en ningún momento.','La línea media sigue plana.','Puedes espirar audiblemente durante todo el recorrido.'],
+  bad:['Extender la pierna más de lo que controlas.','Despegar la lumbar.','Usar impulso.'],
+  reg:'Reduce el recorrido o coloca una toalla enrollada bajo la lumbar.',
+  pro:'Baja hasta rozar el suelo con talón y mano, manteniendo 2 segundos en la máxima extensión.'},
+
+ {c:'2.2',n:'Bird dog',f:FIG.birddog,dose:'8 rep por lado × 3–5 s · 2–3 series',
+  why:'Anti-extensión y anti-rotación a la vez, integrando glúteo, transverso y multífidos en el patrón cruzado de la marcha.',
+  setup:'Cuadrupedia, columna neutra. Imagina un vaso de agua sobre tu zona lumbar que no debe volcarse.',
+  steps:['Espira y activa. Extiende brazo derecho y pierna izquierda a la altura del tronco, no más alto.','Mantén 3–5 segundos respirando.','Inspira y regresa controlada. Alterna.'],
+  good:['La cadera no rota.','La pelvis sigue paralela al suelo.','No hay balanceo lateral.'],
+  bad:['Elevar la pierna por encima de la cadera: compensa con lumbar.','Rotar la pelvis.','Extender el cuello mirando al frente.'],
+  reg:'Solo brazo o solo pierna. Después, apoya la punta del pie en el suelo.',
+  pro:'Añade un toque codo-rodilla bajo el tronco entre repeticiones.'},
+
+ {c:'2.3',n:'Plancha lateral desde rodillas',f:FIG.sideknee,dose:'3–4 rep × 15–20 s por lado',
+  why:'El oblicuo interno comparte inserciones con el transverso y genera la tracción lateral que tensa la línea alba. De lado, la presión se gestiona mejor que en prono.',
+  setup:'De lado sobre el antebrazo, codo bajo el hombro, rodillas a 90° alineadas con el cuerpo. Cadera, hombro y rodilla en línea.',
+  steps:['Espira, activa suelo pélvico y transverso y eleva la cadera hasta formar una línea recta de la cabeza a las rodillas.','Mantén respirando lateralmente: siente cómo se expanden las costillas de arriba.','Desciende controlada.'],
+  good:['La cadera no cae ni se dispara hacia el techo.','El hombro de apoyo está estable, no hundido hacia la oreja.'],
+  bad:['Rotar el tronco hacia el suelo.','Aguantar la respiración.','Codo por delante o por detrás del hombro.'],
+  reg:'Apoya la mano libre en el suelo delante del pecho.',
+  pro:'Semanas 5–6: piernas extendidas, apoyo sobre el borde del pie. Progresa hasta 3 × 30 s.'},
+
+ {c:'2.4',n:'Empuje isométrico contra la pared',f:FIG.pallof,dose:'6–8 rep × 8–10 s por lado · 2–3 series',
+  why:'Anti-rotación sin material: la pared te devuelve exactamente la fuerza que le aplicas, y tu tronco tiene que impedir que esa fuerza te gire.',
+  setup:'De pie o de rodillas altas, de lado a una pared y a un paso de distancia. El brazo más cercano flexionado, con la palma apoyada en la pared a la altura del pecho.',
+  steps:['Espira y activa al 30 %.','Empuja la palma contra la pared con fuerza media y sostenida, como si quisieras apartarla. La pared no se mueve; tú tampoco.','Aguanta 8–10 segundos respirando con normalidad, sin que caderas ni hombros giren un milímetro.','Relaja del todo y cambia de lado.'],
+  good:['Caderas y hombros siguen encarados al frente.','Sientes trabajo intenso en el costado contrario a la pared.','Puedes hablar mientras empujas.'],
+  bad:['Empujar tan fuerte que contienes la respiración.','Inclinar el tronco hacia la pared.','Sacar las costillas hacia delante.'],
+  reg:'Empuja al 50 % de tu fuerza y acorta el tiempo a 5 segundos.',
+  pro:'Extiende el brazo del todo separándote de la pared, o hazlo en zancada con una rodilla arriba.'},
+
+ {c:'2.5',n:'Bisagra de cadera con carga casera',f:FIG.hinge,dose:'10–12 rep · 3 series · empieza con 2–3 kg',
+  why:'Reeduca cómo recoges cosas del suelo, uno de los gestos que más presión genera cuando se hace en apnea. Además fortalece la cadena posterior.',
+  setup:'De pie, pies a la anchura de la cadera, rodillas ligeramente flexionadas. Una garrafa de agua o una botella grande en cada mano, o una mochila cargada de libros sujeta por las asas delante de los muslos.',
+  steps:['Inspira y lleva la cadera hacia atrás manteniendo la espalda neutra, deslizando el peso cerca de las piernas.','Baja hasta media espinilla o hasta donde mantengas la espalda recta.','Espira y activa mientras subes, empujando el suelo y llevando la cadera adelante.'],
+  good:['La espalda mantiene su curva natural.','Notas estiramiento en isquiotibiales, no tirón lumbar.'],
+  bad:['Redondear la espalda.','Convertirlo en sentadilla flexionando mucho las rodillas.','Apnea al subir.'],
+  reg:'Sin peso, con un palo apoyado en la espalda para comprobar la neutralidad.',
+  pro:'Añade una botella más a la mochila cada semana, o pasa a la versión a una pierna.'},
+
+ {c:'2.6',n:'Press de hombro con carga casera',f:FIG.press,dose:'10 rep · 2–3 series',
+  why:'Levantar los brazos por encima de la cabeza es el gesto que más abre las costillas y estira la línea alba. Aprender a hacerlo controlado es crítico.',
+  setup:'De rodillas altas sobre una toalla doblada (elimina compensaciones de tobillo y cadera) o de pie. Una botella de agua de 1,5 L en cada mano, a la altura de los hombros.',
+  steps:['Espira, activa y empuja las botellas hacia el techo manteniendo las costillas inferiores cerradas.','Inspira y desciende controlada, sin arquear la lumbar.'],
+  good:['De perfil ante un espejo, la caja torácica no se desplaza hacia delante al subir los brazos.'],
+  bad:['Arquear la zona lumbar para llegar más arriba.','Encoger los hombros.','Apnea.'],
+  reg:'Un brazo cada vez, o sin peso: desliza los antebrazos por la pared hasta donde mantengas las costillas cerradas.',
+  pro:'Pasa a garrafas de 3–5 L manteniendo la posición de costillas.'},
+
+ {c:'2.7',n:'Elevación de cabeza con pre-activación',f:FIG.headlift,dose:'5–8 rep · 2 series · desde la semana 4',
+  why:'La flexión de tronco aumenta la tensión de la línea alba, que es justo el estímulo que remodela el tejido. Combinada con pre-activación del transverso, es la estrategia más útil para recuperar capacidad de carga.',
+  setup:'Boca arriba, rodillas flexionadas, manos sobre la línea media para vigilar.',
+  steps:['Inspira 360°.','Espira y pre-activa transverso y suelo pélvico al 30 %.','Manteniendo esa activación, asiente con la cabeza y despégala del suelo. Los hombros no se despegan todavía.','Vigila la línea media con la mano libre. Si se abomba o aparece un pico, detente y regresa.','Inspira al descender.'],
+  good:['La línea media se mantiene plana o incluso se hunde ligeramente.','El cuello no tira: el movimiento nace del tronco.'],
+  bad:['Tirar de la nuca con las manos.','Perder la pre-activación al iniciar el movimiento.','Continuar pese al doming.'],
+  reg:'Solo asiente con la cabeza sin despegarla del suelo.',
+  pro:'Despega las puntas de los omóplatos (ver 3.2).',
+  warn:'Aquí la condición es absoluta: cero doming. Si aparece, este ejercicio todavía no toca.'}
+]},
+{
+ n:3, title:'Fuerza e integración', weeks:'Semanas 7–12', freq:'4–5 días · 35–45 min',
+ aim:'Exponer el tejido a cargas altas de forma controlada, porque el tejido conectivo se adapta a la carga progresiva, no al reposo. En grado leve-moderado esta fase dura 6 semanas: el tiempo que no gastas en fundamentos lo inviertes donde más cambia el tejido.',
+ sched:[['Lun','Fuerza inferior: sentadilla + peso muerto + puente unilateral + 3.4'],['Mar','Core: 3.1 + 3.2 + 3.3 + dead bug contralateral'],['Mié','30–40 min de bajo impacto: caminar, subir escaleras o bailar en casa + movilidad'],['Jue','Fuerza superior: 2.6 + remo inclinada con mochila + 3.6 + 3.4'],['Vie','Core: 3.1 + 3.2 + 3.3 + Pallof'],['Sáb','Actividad libre de bajo impacto, dentro o fuera de casa'],['Dom','Descanso']],
+ gates:['Plancha completa 30 s sin doming y respirando.','Plancha lateral 30 s por lado.','20 subidas a cajón por pierna, o 10 sentadillas a una pierna asistidas.','Saltar en el sitio 1 minuto sin pérdidas de orina, dolor ni sensación de peso.','Correr 1 minuto en el sitio sin síntomas.'],
+ ex:[
+ {c:'3.1',n:'Plancha frontal progresiva',f:FIG.plank,dose:'3 series · ver progresión por semana',
+  why:'Máxima demanda anti-extensión. Se introduce al final porque exige gestionar presión sostenida en una posición donde la gravedad tira de las vísceras contra la línea alba.',
+  setup:'Antebrazos bajo los hombros, línea recta cabeza-cadera-talones, glúteos activos, costillas cerradas, mirada al suelo.',
+  steps:['Semana 7: plancha en superficie elevada (banco, sofá, encimera) — 3 × 30 s.','Semana 8: plancha desde rodillas — 3 × 20–30 s.','Semana 9: plancha completa — 3 × 15–20 s.','Semanas 10–11: plancha completa — 3 × 30–40 s.','Semana 12: plancha completa con elevación alterna de pie — 3 × 8 rep por lado.'],
+  good:['Respiras durante toda la posición, nunca en apnea.','La línea media permanece plana: compruébalo de perfil en un espejo.'],
+  bad:['Cadera hundida: arquea la lumbar y estira la línea alba.','Cadera muy elevada: elude el trabajo.','Hombros encogidos hacia las orejas.'],
+  reg:'Sube el punto de apoyo: cuanto más alta la superficie, menos carga.',
+  pro:'Solo pasas de escalón si mantienes el tiempo objetivo sin doming y respirando.'},
+
+ {c:'3.2',n:'Curl-up con pre-activación',f:FIG.curlup,dose:'Sem 7–8: 8×2 · Sem 9–10: 10–12×3 · Sem 11–12: 12–15×3',
+  why:'Genera la mayor tensión sobre la línea alba de todo el programa, que es exactamente el estímulo que remodela el tejido conectivo cuando se ejecuta con control.',
+  setup:'Boca arriba, rodillas flexionadas. Manos cruzadas sobre el pecho o sosteniendo suavemente la nuca sin tirar.',
+  steps:['Inspira 360°.','Espira y pre-activa transverso y suelo pélvico.','Manteniendo la activación, eleva la cabeza y despega las puntas de los omóplatos.','Vigila la línea media. Mantén 2 segundos arriba.','Inspira y desciende lento, en 3 segundos.'],
+  good:['El abdomen se aplana o se mantiene, nunca se abomba.','El descenso es tan controlado como la subida.'],
+  bad:['Subir con impulso.','Tirar del cuello.','Perder la pre-activación a mitad de camino.'],
+  reg:'Vuelve a la versión de solo cabeza (2.7).',
+  pro:'Pausa isométrica de 5 segundos arriba.',
+  warn:'Al primer indicio de pico o abombamiento, regresa a 2.7. Sin excepciones.'},
+
+ {c:'3.3',n:'Plancha lateral avanzada',f:FIG.sidefull,dose:'Sem 7–8: 3×30 s · Sem 9–10: 10 rep · Sem 11–12: 10–12 rep',
+  why:'Máxima carga de oblicuos con menos presión intraabdominal que la plancha frontal. Probablemente el mejor retorno por unidad de riesgo en diástasis.',
+  setup:'De lado, antebrazo apoyado con el codo bajo el hombro, piernas extendidas, apoyo sobre el borde del pie inferior.',
+  steps:['Semanas 7–8: mantén la posición 30 segundos por lado, 3 series.','Semanas 9–10: añade elevación de la pierna superior, 10 rep por lado.','Semanas 11–12: descenso y ascenso de cadera, 10–12 rep por lado.'],
+  good:['Línea recta de la cabeza a los tobillos.','Respiración continua.'],
+  bad:['Rotar el tronco hacia el suelo.','Dejar caer la cadera entre repeticiones.'],
+  reg:'Vuelve al apoyo sobre rodillas (2.3).',
+  pro:'Añade una banda alrededor de los tobillos en la variante con abducción.'},
+
+ {c:'3.4',n:'Transporte con carga a un lado',f:FIG.carry,dose:'4–6 recorridos de 20–30 m por lado',
+  why:'El ejercicio funcional definitivo: estabilizas el tronco bajo carga asimétrica mientras caminas y respiras. Es literalmente llevar la compra o un niño en la cadera.',
+  setup:'Una garrafa de agua de 5–8 L, una bolsa de la compra cargada o una mochila sujeta por un asa, en una sola mano. Camina por el pasillo más largo de casa, ida y vuelta.',
+  steps:['Espira y activa antes de arrancar.','Camina manteniendo hombros nivelados, costillas cerradas y respiración continua.','Cambia de mano y repite.'],
+  good:['No te inclinas hacia ningún lado.','El hombro cargado no se encoge.'],
+  bad:['Inclinar el tronco al lado opuesto para compensar.','Caminar en apnea.','Peso excesivo que rompe la postura.'],
+  reg:'Menos agua en la garrafa, o recorridos más cortos.',
+  pro:'Llena más la garrafa, o sostenla apoyada en el hombro en lugar de colgando.'},
+
+ {c:'3.5',n:'Sentadilla y peso muerto en casa',f:FIG.squat,dose:'8–10 rep · 3 series de cada',
+  why:'La fuerza global es protectora: un tronco fuerte y glúteos potentes reducen la demanda mecánica sobre tu pared abdominal en todo lo que haces.',
+  setup:'Progresión directa de 1.6 y 2.5. Sentadilla sujetando una garrafa contra el pecho, o con la mochila cargada puesta del revés; peso muerto rumano con una garrafa en cada mano.',
+  steps:['Inspira en la bajada.','Espira en la subida, activando al iniciar el ascenso. Nunca Valsalva.','En casa la carga se agota antes que tu fuerza: cuando la mochila deje de pesar lo suficiente, no busques más peso, pasa a una pierna.','Progresiones a una pierna sin material: subidas al primer escalón de la escalera, zancadas, o sentadilla búlgara con el pie de atrás apoyado en una silla.'],
+  good:['Costillas apiladas sobre la pelvis en todo el recorrido.','Cero doming en la fase excéntrica.'],
+  bad:['Aguantar la respiración para mover más peso.','Abrir las costillas al final de la subida.'],
+  reg:'Vuelve al peso corporal y consolida el patrón con la sentadilla a silla (1.6).',
+  pro:'Pausa de 2 segundos abajo, o versión a una pierna con la mochila puesta.'},
+
+ {c:'3.6',n:'Diagonal con carga casera',f:FIG.chop,dose:'10 rep por lado y dirección · 2–3 series',
+  why:'Reintroduce el patrón rotacional que habías evitado, pero de pie, con carga ligera y sin flexión de tronco simultánea, que era el componente problemático.',
+  setup:'De pie, pies algo más abiertos que la cadera, sujetando con las dos manos una botella de 1,5 L o una garrafa pequeña.',
+  steps:['Empieza con la carga arriba, junto a un hombro.','Espira y llévala en diagonal a través del cuerpo hasta la cadera contraria, girando el tronco como un bloque.','La rotación nace de la cadera y el tronco juntos, no de un latigazo lumbar. Los pies pivotan si hace falta.','Inspira y regresa controlada por el mismo camino. Repite en la otra diagonal.'],
+  good:['El movimiento es fluido y continuo.','El abdomen se mantiene plano durante todo el giro.'],
+  bad:['Rotar solo la columna con los pies clavados.','Usar impulso y frenar de golpe.','Flexionar el tronco a la vez que rotas.'],
+  reg:'Sin peso, solo con las manos juntas, y recorrido más corto.',
+  pro:'Garrafa más llena, o hazlo en zancada.'},
+
+ {c:'3.7',n:'Test de retorno al impacto',f:FIG.hop,dose:'Se pasa, no se entrena',
+  why:'No es un ejercicio, es un examen. Determina si puedes volver a correr o saltar sin que la carga repetitiva supere lo que tu sistema tolera.',
+  setup:'Hazlo con la vejiga vacía, sin faja y con ropa cómoda, al final de una sesión normal.',
+  steps:['Plancha completa 30 s sin doming y respirando.','Plancha lateral 30 s por lado.','20 subidas a cajón por pierna, o 10 sentadillas a una pierna asistidas.','Salta en el sitio 1 minuto: sin pérdidas de orina, sin dolor, sin sensación de peso.','Corre en el sitio 1 minuto sin síntomas.'],
+  good:['Superas los cinco puntos en la misma sesión.'],
+  bad:['Forzar el test porque "toca por calendario".','Ignorar una pérdida pequeña de orina: cuenta como fallo.'],
+  reg:'Si fallas alguno, sigue unas semanas con impacto bajo (caminata rápida, escaleras) y vuelve a testar.',
+  pro:'Al superarlo, reintroduce carrera con intervalos cortos de 1 minuto alternados con caminata.'}
+]}
+];
+
+/* ═══ respiración integrada en cada movimiento ═══ */
+const BREATH = {
+ '1.1':'Inspira en neutro dejando ensanchar las costillas · espira al bascular y activar · sigue respirando durante el mantenimiento',
+ '1.2':'Espira al alejar el talón · inspira en la posición estirada sin perder el control · espira al traerlo de vuelta',
+ '1.3':'Espira al bajar la pierna · inspira al devolverla a posición de mesa',
+ '1.4':'Espira al elevar la cadera · respira arriba sin bloquear · inspira al descender',
+ '1.5':'Espira al desplazarte hacia atrás · inspira al regresar al punto de partida',
+ '1.6':'Inspira al bajar hacia la silla · espira al subir, activando al iniciar el ascenso',
+ '2.1':'Espira durante toda la extensión de las extremidades · inspira al recogerlas',
+ '2.2':'Espira al extender brazo y pierna · respira durante el mantenimiento · inspira al regresar',
+ '2.3':'Espira al elevar la cadera · respiración lateral sostenida mientras aguantas',
+ '2.4':'Espira al iniciar el empuje · respira con normalidad durante todo el isométrico, nunca lo aguantes en apnea',
+ '2.5':'Inspira al bajar la cadera hacia atrás · espira al subir, nunca en apnea',
+ '2.6':'Espira al empujar hacia arriba · inspira al bajar, manteniendo las costillas cerradas',
+ '2.7':'Espira y pre-activa antes de despegar · mantén la espiración durante toda la subida · inspira al bajar',
+ '3.1':'Espira al colocarte · respiración continua y audible durante toda la posición · si necesitas apnea, ese escalón te queda grande',
+ '3.2':'Espira y pre-activa · espiración sostenida durante toda la subida · inspira en el descenso lento',
+ '3.3':'Espira al elevar la cadera · respiración lateral continua durante el mantenimiento',
+ '3.4':'Espira al arrancar · respiración continua durante todo el recorrido, sin retenerla en ningún tramo',
+ '3.5':'Inspira al bajar · espira al subir · nunca Valsalva, aunque eso te limite el peso',
+ '3.6':'Espira durante toda la diagonal descendente · inspira al regresar controlando',
+ '3.7':'Respiración libre y continua en todos los tests: si necesitas contener el aire para pasarlo, no lo has pasado'
+};
+
+/* ═══ estado ═══ */
+const KEY='diastasis:v1';
+let state={done:{},flag:{},meas:[]};
+let phase=0;
+const totalEx = PHASES.reduce((s,p)=>s+p.ex.length,0);
+const ALLEX = PHASES.flatMap(p=>p.ex);
+
+async function load(){
+  try{const r=await window.storage.get(KEY); if(r&&r.value) state=JSON.parse(r.value);}
+  catch(e){/* primera vez: sin datos guardados */}
+  if(!state.done)state.done={}; if(!state.flag)state.flag={}; if(!state.meas)state.meas=[];
+  if(state.v!==2){                       // los códigos de la Fase 1 se renumeraron
+    const map={'1.2':'1.1','1.3':'1.2','1.4':'1.3','1.5':'1.4','1.6':'1.5','1.7':'1.6'};
+    const mig=o=>{const r={};Object.keys(o).forEach(k=>{if(k!=='1.1')r[map[k]||k]=o[k];});return r;};
+    state.done=mig(state.done); state.flag=mig(state.flag); state.v=2; save();
+  }
+}
+async function save(){
+  try{await window.storage.set(KEY,JSON.stringify(state));}
+  catch(e){console.error('No se pudo guardar',e);}
+}
+
+/* ═══ render ═══ */
+function renderRail(){
+  document.getElementById('rail').innerHTML = PHASES.map((p,i)=>`
+    <button role="tab" aria-selected="${i===phase}" data-i="${i}">
+      <span class="rl-n">FASE ${p.n}</span>
+      <span class="rl-t">${p.title}</span>
+      <span class="rl-w">${p.weeks}</span>
+    </button>`).join('');
+  document.querySelectorAll('.rail button').forEach(b=>{
+    b.onclick=()=>{phase=+b.dataset.i;renderRail();renderPhase();window.scrollTo({top:document.querySelector('.rail').offsetTop-70,behavior:'smooth'});};
+  });
+}
+
+function renderPhase(){
+  const p=PHASES[phase];
+  const doneN=p.ex.filter(e=>state.done[e.c]).length;
+  document.getElementById('phaseAim').textContent=p.aim;
+  const flagN=p.ex.filter(e=>state.flag[e.c]).length;
+  document.getElementById('phaseMeta').innerHTML=
+    `<div><b>${p.freq}</b></div><div>${p.ex.length} ejercicios · <b>${doneN} hechos</b></div>`+
+    (flagN?`<div style="color:var(--clay)"><b>${flagN} con doming</b> · en regresión</div>`:'');
+
+  document.getElementById('list').innerHTML = p.ex.map(e=>{
+    const d=state.done[e.c], f=state.flag[e.c];
+    return `<article class="card ${f?'flag':(d?'done':'')}" data-c="${e.c}">
+      <div class="card-head">
+        <div class="figbox">${e.f}</div>
+        <div class="card-title">
+          <div class="code">${e.c}</div>
+          <h3>${e.n}</h3>
+          <div class="why">${e.why}</div>
+          <div class="dose">${f?'Regresado por doming · trabaja en el escalón que no lo provoca':e.dose}</div>
+          <div class="br">↻ ${BREATH[e.c]||''}</div>
+        </div>
+        <div class="acts">
+          <button class="tick" data-tick="${e.c}" aria-label="Marcar ${e.n} como hecho" aria-pressed="${!!d}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FAFAF7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6"/></svg>
+          </button>
+          <button class="flagbtn" data-flag="${e.c}" aria-label="Marcar que ${e.n} provoca doming" aria-pressed="${!!f}" title="Provoca doming">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 L22 20 H2 Z"/><path d="M12 10.5 v4"/><path d="M12 17.4 v.1"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="more" data-more="${e.c}">Ver ficha completa</button>
+      <div class="detail" id="d-${e.c}">
+        ${f?`<div class="domeblock">
+          <b class="dh">Plan porque provoca doming</b>
+          <ol>
+            <li>Pre-activa al 30 % antes de cada repetición y espira durante todo el esfuerzo.</li>
+            <li>Acorta el recorrido y detente justo antes del punto donde aparece el abombamiento.</li>
+            <li>Si sigue apareciendo, aplica esta regresión: <b>${e.reg}</b></li>
+            <li>Vuelve a testarlo dentro de 2 semanas, por la mañana. Si ya no aparece, desmarca el aviso y retoma la dosis normal.</li>
+          </ol>
+        </div>`:''}
+        <h4>Patrón respiratorio</h4>
+        <div class="breath">${BREATH[e.c]||''}</div>
+        <h4>Para qué sirve</h4><p>${e.why}</p>
+        <h4>Posición inicial</h4><p>${e.setup}</p>
+        <h4>Ejecución</h4><ol>${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+        <h4>Señales de que va bien</h4><ul>${e.good.map(s=>`<li>${s}</li>`).join('')}</ul>
+        <h4>Errores comunes</h4><ul>${e.bad.map(s=>`<li>${s}</li>`).join('')}</ul>
+        ${e.warn?`<div class="warn">${e.warn}</div>`:''}
+        <div class="tags">
+          <div class="tag reg"><b>Si es demasiado</b>${e.reg}</div>
+          <div class="tag pro"><b>Cuando lo domines</b>${e.pro}</div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  document.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>toggle(b.dataset.tick));
+  document.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>toggleFlag(b.dataset.flag));
+  document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{
+    const d=document.getElementById('d-'+b.dataset.more);
+    const open=d.classList.toggle('open');
+    b.textContent=open?'Cerrar ficha':'Ver ficha completa';
+  });
+
+  document.getElementById('schedTitle').textContent=`Semana tipo · Fase ${p.n}`;
+  document.getElementById('sched').innerHTML=p.sched.map(r=>`<tr><td class="day">${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  document.getElementById('gateTitle').textContent=phase<2?`Para pasar a la Fase ${p.n+1}`:'Para volver al impacto';
+  document.getElementById('gates').innerHTML=p.gates.map(g=>`<li>${g}</li>`).join('');
+}
+
+function toggle(code){
+  if(state.done[code]) delete state.done[code]; else state.done[code]=true;
+  save(); renderPhase(); renderProgress();
+}
+
+function toggleFlag(code){
+  if(state.flag[code]){ delete state.flag[code]; }
+  else { state.flag[code]=true; delete state.done[code]; }
+  save(); renderPhase(); renderProgress(); renderFlags();
+}
+
+function renderFlags(){
+  const codes=Object.keys(state.flag);
+  const el=document.getElementById('flaglist');
+  if(!codes.length){
+    el.innerHTML='<span class="chip none">Todavía no has marcado ninguno. Ve a los ejercicios y pulsa ▲ en los que te provoquen doming.</span>';
+    return;
+  }
+  el.innerHTML=codes.sort().map(c=>{
+    const e=ALLEX.find(x=>x.c===c);
+    return `<span class="chip">${c} · ${e?e.n:''}</span>`;
+  }).join('');
+}
+
+/* progreso: los rectos se aproximan a medida que avanzas */
+function renderProgress(){
+  const n=Object.keys(state.done).length;
+  const pct=Math.round(n/totalEx*100);
+  document.getElementById('pct').textContent=pct;
+  const gap = 17 - (pct/100)*11;          // separación en px, de 17 a 6
+  const bow = 9 - (pct/100)*6;            // los vientres se afinan
+  const L=60-gap, R=60+gap;
+  const path=(x,dir)=>`M${x} 12 C${x-dir*bow} 60, ${x-dir*bow} 128, ${x} 178 L${x-dir*22} 178 C${x-dir*22} 128, ${x-dir*22} 60, ${x-dir*22} 12 Z`;
+  document.getElementById('rectL').setAttribute('d',path(L,1));
+  document.getElementById('rectR').setAttribute('d',path(R,-1));
+  document.getElementById('alba').setAttribute('d',`M${L} 12 C${L-bow} 60,${L-bow} 128,${L} 178 L${R} 178 C${R+bow} 128,${R+bow} 60,${R} 12 Z`);
+  const note=document.getElementById('progNote'), fN=Object.keys(state.flag).length;
+  let msg;
+  if(n===0) msg='Sin sesiones registradas todavía. Empieza por la Fase 1.';
+  else if(pct<40) msg=`${n} de ${totalEx} ejercicios hechos. La franja dorada es tu línea alba: se estrecha conforme avanzas.`;
+  else if(pct<80) msg=`${n} de ${totalEx} ejercicios hechos. A esta altura la tensión suele notarse antes que el cambio de ancho.`;
+  else msg=`${n} de ${totalEx} ejercicios hechos. Revisa los criterios de retorno al impacto en la Fase 3.`;
+  if(fN) msg+=` ${fN} ${fN===1?'ejercicio está':'ejercicios están'} en regresión por doming: vuelve a testarlos dentro de 2 semanas.`;
+  note.textContent=msg;
+}
+
+/* mediciones */
+function renderMeas(){
+  const t=document.getElementById('measRows'), e=document.getElementById('measEmpty');
+  if(!state.meas.length){t.innerHTML='';e.style.display='block';return;}
+  e.style.display='none';
+  t.innerHTML='<tr><th>Fecha</th><th>Arriba</th><th>Ombligo</th><th>Abajo</th><th>Tensión</th><th></th></tr>'+
+    state.meas.map((m,i)=>`<tr>
+      <td class="mono" style="font-size:12.5px">${m.d}</td>
+      <td class="mono">${m.a??'–'}</td><td class="mono">${m.b??'–'}</td><td class="mono">${m.c??'–'}</td>
+      <td>${m.t}</td>
+      <td style="text-align:right"><button class="reset" style="margin:0;padding:3px 8px" data-del="${i}">Borrar</button></td>
+    </tr>`).join('');
+  t.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    state.meas.splice(+b.dataset.del,1);save();renderMeas();
+  });
+}
+
+document.getElementById('saveMeas').onclick=()=>{
+  const g=id=>{const v=document.getElementById(id).value;return v===''?null:parseFloat(v);};
+  const a=g('mA'),b=g('mB'),c=g('mC');
+  if(a===null&&b===null&&c===null){alert('Introduce al menos una medida en dedos.');return;}
+  state.meas.unshift({d:new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'}),a,b,c,t:document.getElementById('mT').value});
+  ['mA','mB','mC'].forEach(id=>document.getElementById(id).value='');
+  save();renderMeas();
+};
+
+document.getElementById('resetBtn').onclick=()=>{
+  if(!confirm('Se borrarán las marcas de ejercicios, los avisos de doming y todas las mediciones. ¿Continuar?'))return;
+  state={done:{},flag:{},meas:[]};save();renderRail();renderPhase();renderProgress();renderFlags();renderMeas();
+};
+
+(async()=>{await load();renderRail();renderPhase();renderProgress();renderFlags();renderMeas();})();
+</script>
